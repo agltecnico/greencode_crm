@@ -2,11 +2,13 @@ import React, { useContext, useState, useRef, useEffect } from 'react';
 import { DataContext } from '../context/DataContext';
 import SignatureCanvas from 'react-signature-canvas';
 import { useNavigate } from 'react-router-dom';
+import { CalendarDays } from 'lucide-react';
+import WeeklyOrders from '../components/WeeklyOrders';
 import { generateDeliveryNoteBlob } from '../utils/pdf';
 
 function DriverView() {
   const {
-    clients, orders, deliveryNotes, markOrderAsDelivered, saveSignedDeliveryNote,
+    clients, orders, products, deliveryNotes, markOrderAsDelivered, saveSignedDeliveryNote,
     updateDeliveryNote, companyLogo, companyProfile, initialDataLoading, driverActionsReady,
     loadDriverDeliveredOrders, driverDeliveredLoading, driverDeliveredLoaded
   } = useContext(DataContext);
@@ -58,6 +60,11 @@ function DriverView() {
   }, [view, selectedTicket, clients]);
 
   const navigate = useNavigate();
+
+  const openWeeklyOrders = () => {
+    setView('weekly');
+    void loadDriverDeliveredOrders();
+  };
 
   // Helper to get client name from order or ticket
   const getClientName = (clientId) => {
@@ -646,7 +653,7 @@ function DriverView() {
         {/* Header */}
         <div className="driver-header">
           <h1>Reparto Móvil</h1>
-          {view !== 'orders' && !selectedTicket?.signature && (
+          {(view === 'weekly' || (view !== 'orders' && !selectedTicket?.signature)) && (
             <button onClick={() => setView('orders')} className="driver-back-btn">
               Atrás
             </button>
@@ -659,9 +666,33 @@ function DriverView() {
         </div>
 
         <div className="driver-main">
+          {view === 'weekly' && (
+            driverDeliveredLoaded ? (
+              <WeeklyOrders
+                orders={orders.map(order => ({ ...order, items: getItemsArray(order.items) }))}
+                clients={clients}
+                products={products}
+              />
+            ) : driverDeliveredLoading ? (
+              <p className="empty-state" role="status">Cargando pedidos de la semana…</p>
+            ) : (
+              <button type="button" className="driver-btn driver-btn-secondary" onClick={openWeeklyOrders}>
+                Reintentar carga de pedidos
+              </button>
+            )
+          )}
           {/* VIEW: ORDER LIST */}
           {view === 'orders' && (
             <div>
+              <button
+                type="button"
+                className="driver-btn driver-btn-secondary"
+                disabled={initialDataLoading}
+                onClick={openWeeklyOrders}
+                style={{ marginBottom: '1rem' }}
+              >
+                <CalendarDays size={18} /> Vista semanal
+              </button>
               <div className="tabs-container">
                 <button 
                   type="button" 
