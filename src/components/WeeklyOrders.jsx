@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import Swal from 'sweetalert2';
-import { currentWeekStart, groupWeeklyOrders, shiftDay, weekLabel } from '../utils/weeklyOrders';
+import { buildWeeklyOrders, currentWeekStart, shiftDay, weekLabel } from '../utils/weeklyOrders';
 import './WeeklyOrders.css';
 
 export default function WeeklyOrders({ orders, clients, products }) {
@@ -9,14 +9,15 @@ export default function WeeklyOrders({ orders, clients, products }) {
   const [downloading, setDownloading] = useState(false);
   const end = shiftDay(start, 6);
   const label = weekLabel(start, end);
-  const towns = groupWeeklyOrders(orders, clients, products, start, end);
+  const report = buildWeeklyOrders(orders, clients, products, start, end);
+  const { towns, clientsWithoutOrders, varietyTotals } = report;
   const orderCount = towns.reduce((count, town) => count + town.orders.length, 0);
 
   async function downloadPdf() {
     setDownloading(true);
     try {
       const { downloadWeeklyOrdersPdf } = await import('../utils/weeklyOrdersPdf');
-      downloadWeeklyOrdersPdf(towns, label, start);
+      downloadWeeklyOrdersPdf(report, label, start);
     } catch {
       await Swal.fire('Error al descargar', 'Vuelve a intentar la descarga del PDF.', 'error');
     } finally {
@@ -36,7 +37,7 @@ export default function WeeklyOrders({ orders, clients, products }) {
           <strong aria-live="polite">{label}</strong>
           <button type="button" className="btn btn-secondary" aria-label="Semana siguiente" onClick={() => setStart(shiftDay(start, 7))}><ChevronRight size={18}/></button>
         </div>
-        <button type="button" className="btn btn-secondary" onClick={downloadPdf} disabled={!towns.length || downloading}>
+        <button type="button" className="btn btn-secondary" onClick={downloadPdf} disabled={(!towns.length && !clientsWithoutOrders.length) || downloading}>
           <Download size={16}/> {downloading ? 'Preparando PDF…' : 'Descargar PDF'}
         </button>
       </div>
@@ -61,6 +62,22 @@ export default function WeeklyOrders({ orders, clients, products }) {
           </ul>
         </section>
       ))}
+      <section className="weekly-orders-town">
+        <h4>Clientes sin pedidos esta semana ({clientsWithoutOrders.length})</h4>
+        <ul className="weekly-orders-list">
+          {clientsWithoutOrders.length ? clientsWithoutOrders.map(client => (
+            <li key={client.id}><strong>{client.name}</strong><span>{client.town}</span></li>
+          )) : <li>Todos los clientes tienen pedidos esta semana.</li>}
+        </ul>
+      </section>
+      <section className="weekly-orders-town">
+        <h4>Total de unidades por variedad</h4>
+        <ul className="weekly-orders-list">
+          {varietyTotals.length ? varietyTotals.map(total => (
+            <li key={total.key}><strong>{total.name}</strong><span>{total.quantity} uds.</span></li>
+          )) : <li>No hay unidades pedidas esta semana.</li>}
+        </ul>
+      </section>
     </section>
   );
 }

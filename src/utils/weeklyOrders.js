@@ -25,15 +25,18 @@ const statuses = {
   DELIVERED: 'Entregado'
 };
 
-export function groupWeeklyOrders(orders, clients, products, start, end) {
+export function buildWeeklyOrders(orders, clients, products, start, end) {
   const clientsById = new Map(clients.map(client => [client.id, client]));
   const productNames = new Map(products.map(product => [product.id, product.name]));
   const towns = new Map();
+  const orderingClients = new Set();
+  const totals = new Map();
 
   for (const order of orders) {
     const day = String(order.date ?? '').slice(0, 10);
     if (day < start || day > end) continue;
 
+    orderingClients.add(order.clientId);
     const client = clientsById.get(order.clientId);
     const city = client?.city?.trim().replace(/\s+/g, ' ') || '';
     const cityKey = city.toLocaleLowerCase('es').normalize('NFD').replace(/\p{Diacritic}/gu, '');
@@ -41,18 +44,44 @@ export function groupWeeklyOrders(orders, clients, products, start, end) {
       towns.set(cityKey, { key: cityKey, name: city || 'Sin población indicada', orders: [] });
     }
 
+    const items = (order.items || []).map(item => {
+      const currentName = productNames.get(item.productId);
+      const name = item.name || currentName || 'Producto desconocido';
+      const quantity = Number(item.quantity);
+      if (Number.isFinite(quantity) && quantity > 0) {
+        const key = item.productId || name.trim().toLocaleLowerCase('es');
+        const total = totals.get(key) || { name: currentName || name, quantity: 0 };
+        total.quantity += quantity;
+        totals.set(key, total);
+      }
+      return { name, quantity: item.quantity };
+    });
+
     towns.get(cityKey).orders.push({
       id: order.id,
       client: client?.commercialName || client?.name || 'Cliente desconocido',
       status: statuses[order.status] || 'Sin estado',
-      items: (order.items || []).map(item => ({
-        name: item.name || productNames.get(item.productId) || 'Producto desconocido',
-        quantity: item.quantity
-      }))
+      items
     });
   }
 
-  return [...towns.values()]
+  const sortedTowns = [...towns.values()]
     .sort((a, b) => Number(!a.key) - Number(!b.key) || byName.compare(a.name, b.name))
     .map(town => ({ ...town, orders: town.orders.sort((a, b) => byName.compare(a.client, b.client)) }));
+
+  const clientsWithoutOrders = clients
+    .filter(client => !orderingClients.has(client.id))
+    .map(client => ({
+      id: client.id,
+      name: client.commercialName || client.name || 'Cliente desconocido',
+      town: client.city?.trim() || 'Sin población indicada'
+    }))
+    .sort((a, b) => byName.compare(a.name, b.name));
+
+  return {
+    towns: sortedTowns,
+    clientsWithoutOrders,
+    varietyTotals: [...totals].map(([key, total]) => ({ key, ...total }))
+      .sort((a, b) => byName.compare(a.name, b.name))
+  };
 }

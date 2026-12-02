@@ -1,16 +1,24 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
-export function downloadWeeklyOrdersPdf(towns, label, start) {
+export function downloadWeeklyOrdersPdf({ towns, clientsWithoutOrders, varietyTotals }, label, start) {
   const doc = new jsPDF();
+  const section = content => [{ content, colSpan: 3, styles: { fillColor: [225, 241, 232], fontStyle: 'bold' } }];
   const body = towns.flatMap(town => [
-    [{ content: town.name, colSpan: 3, styles: { fillColor: [225, 241, 232], fontStyle: 'bold' } }],
+    section(town.name),
     ...town.orders.map(order => [
       order.client,
       order.status,
       order.items.map(item => `${item.quantity} × ${item.name}`).join('\n') || 'Sin productos'
     ])
   ]);
+  body.push(
+    section(`Clientes sin pedidos esta semana (${clientsWithoutOrders.length})`),
+    ...clientsWithoutOrders.map(client => [client.name, { content: client.town, colSpan: 2 }]),
+    section('Total de unidades por variedad'),
+    ...varietyTotals.map(total => [{ content: total.name, colSpan: 2 }, `${total.quantity} uds.`])
+  );
+  if (!varietyTotals.length) body.push([{ content: 'No hay unidades pedidas esta semana.', colSpan: 3 }]);
 
   autoTable(doc, {
     head: [['Cliente', 'Estado', 'Productos y cantidades']],
