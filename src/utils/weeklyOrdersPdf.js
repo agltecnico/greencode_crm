@@ -14,7 +14,9 @@ export function downloadWeeklyOrdersPdf({ towns, clientsWithoutOrders, varietyTo
   ]);
   body.push(
     section(`Clientes sin pedidos esta semana (${clientsWithoutOrders.length})`),
-    ...clientsWithoutOrders.map(client => [client.name, { content: client.town, colSpan: 2 }]),
+    ...(clientsWithoutOrders.length
+      ? clientsWithoutOrders.map(client => [client.name, { content: client.town, colSpan: 2 }])
+      : [[{ content: 'No hay empresas sin pedidos esta semana.', colSpan: 3 }]]),
     section('Total de unidades por variedad'),
     ...varietyTotals.map(total => [{ content: total.name, colSpan: 2 }, `${total.quantity} uds.`])
   );

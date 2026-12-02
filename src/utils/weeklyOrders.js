@@ -70,7 +70,7 @@ export function buildWeeklyOrders(orders, clients, products, start, end) {
     .map(town => ({ ...town, orders: town.orders.sort((a, b) => byName.compare(a.client, b.client)) }));
 
   const clientsWithoutOrders = clients
-    .filter(client => !orderingClients.has(client.id))
+    .filter(client => client.isPrivateCustomer !== true && !orderingClients.has(client.id))
     .map(client => ({
       id: client.id,
       name: client.commercialName || client.name || 'Cliente desconocido',

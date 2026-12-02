@@ -67,7 +67,7 @@ export default function WeeklyOrders({ orders, clients, products }) {
         <ul className="weekly-orders-list">
           {clientsWithoutOrders.length ? clientsWithoutOrders.map(client => (
             <li key={client.id}><strong>{client.name}</strong><span>{client.town}</span></li>
-          )) : <li>Todos los clientes tienen pedidos esta semana.</li>}
+          )) : <li>No hay empresas sin pedidos esta semana.</li>}
         </ul>
       </section>
       <section className="weekly-orders-town">

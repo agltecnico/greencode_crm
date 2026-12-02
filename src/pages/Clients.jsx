@@ -7,7 +7,7 @@ const emptyClient = () => ({
   name: '', commercialName: '', email: '', phone: '', address: '',
   postalCode: '', city: '', province: '', nif: '', defaultDiscount: 0,
   productDiscounts: {}, paymentMethod: 'Transferencia', paymentTermsDays: 15,
-  billingMode: 'INVOICE'
+  billingMode: 'INVOICE', isPrivateCustomer: false
 });
 
 export default function Clients() {
@@ -50,7 +50,8 @@ export default function Clients() {
       productDiscounts: client.productDiscounts || {},
       paymentMethod: client.paymentMethod || 'Transferencia',
       paymentTermsDays: Number(client.paymentTermsDays ?? 15),
-      billingMode: client.billingMode || 'INVOICE'
+      billingMode: client.billingMode || 'INVOICE',
+      isPrivateCustomer: client.isPrivateCustomer === true
     });
     setEditingId(client.id);
     setIsFormOpen(true);
@@ -162,6 +163,13 @@ export default function Clients() {
                 <option value="SUMMARY">Albarán resumen</option>
               </select>
               <small className="text-muted">Determina la prefactura mensual y el filtro al crear documentos.</small>
+            </div>
+            <div className="form-group mb-0">
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={formData.isPrivateCustomer} onChange={e => setFormData({ ...formData, isPrivateCustomer: e.target.checked })} />
+                Particular
+              </label>
+              <small className="text-muted">Si no tiene pedidos en la semana, se omite del informe semanal.</small>
             </div>
             <div className="form-group mb-0">
               <label className="form-label">Plazo de pago (días)</label>
