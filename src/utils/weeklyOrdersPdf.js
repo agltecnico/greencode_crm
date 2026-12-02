@@ -5,10 +5,13 @@ export function downloadWeeklyOrdersPdf(days, label, start) {
   const doc = new jsPDF();
   const body = days.flatMap(day => [
     [{ content: day.label, colSpan: 3, styles: { fillColor: [225, 241, 232], fontStyle: 'bold' } }],
-    ...day.orders.map(order => [
-      order.client,
-      order.status,
-      order.items.map(item => `${item.quantity} × ${item.name}`).join('\n') || 'Sin productos'
+    ...day.towns.flatMap(town => [
+      [{ content: town.name, colSpan: 3, styles: { fillColor: [243, 248, 245], fontStyle: 'bold' } }],
+      ...town.orders.map(order => [
+        order.client,
+        order.status,
+        order.items.map(item => `${item.quantity} × ${item.name}`).join('\n') || 'Sin productos'
+      ])
     ])
   ]);
 

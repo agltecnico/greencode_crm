@@ -45,6 +45,18 @@
   text-transform: uppercase;
 }
 
+.weekly-orders-town h5 {
+  margin: 0;
+  padding: .5rem 1rem;
+  border-bottom: 1px solid #dfe9e4;
+  background: #f3f8f5;
+  font-size: .9rem;
+}
+
+.weekly-orders-town + .weekly-orders-town {
+  border-top: 1px solid #dfe9e4;
+}
+
 .weekly-orders-list,
 .weekly-orders-products {
   margin: 0;

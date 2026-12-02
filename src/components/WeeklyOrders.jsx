@@ -10,6 +10,8 @@ export default function WeeklyOrders({ orders, clients, products }) {
   const end = shiftDay(start, 6);
   const label = weekLabel(start, end);
   const days = groupWeeklyOrders(orders, clients, products, start, end);
+  const orderCount = days.reduce((count, day) =>
+    count + day.towns.reduce((subtotal, town) => subtotal + town.orders.length, 0), 0);
 
   async function downloadPdf() {
     setDownloading(true);
@@ -28,7 +30,7 @@ export default function WeeklyOrders({ orders, clients, products }) {
       <div className="weekly-orders-toolbar">
         <div>
           <h3>Pedidos de la semana</h3>
-          <p>Todos los clientes · {days.reduce((count, day) => count + day.orders.length, 0)} pedidos</p>
+          <p>Todos los clientes · {orderCount} pedidos</p>
         </div>
         <div className="weekly-orders-navigation">
           <button type="button" className="btn btn-secondary" aria-label="Semana anterior" onClick={() => setStart(shiftDay(start, -7))}><ChevronLeft size={18}/></button>
@@ -43,21 +45,26 @@ export default function WeeklyOrders({ orders, clients, products }) {
       {days.map(day => (
         <section key={day.day} className="weekly-orders-day">
           <h4>{day.label}</h4>
-          <ul className="weekly-orders-list">
-            {day.orders.map(order => (
-              <li key={order.id}>
-                <div className="weekly-orders-client">
-                  <strong>{order.client}</strong>
-                  <small>{order.status}</small>
-                </div>
-                {order.items.length ? (
-                  <ul className="weekly-orders-products">
-                    {order.items.map((item, index) => <li key={index}><strong>{item.quantity} ×</strong> {item.name}</li>)}
-                  </ul>
-                ) : <span>Sin productos</span>}
-              </li>
-            ))}
-          </ul>
+          {day.towns.map(town => (
+            <section key={town.key} className="weekly-orders-town">
+              <h5>{town.name}</h5>
+              <ul className="weekly-orders-list">
+                {town.orders.map(order => (
+                  <li key={order.id}>
+                    <div className="weekly-orders-client">
+                      <strong>{order.client}</strong>
+                      <small>{order.status}</small>
+                    </div>
+                    {order.items.length ? (
+                      <ul className="weekly-orders-products">
+                        {order.items.map((item, index) => <li key={index}><strong>{item.quantity} ×</strong> {item.name}</li>)}
+                      </ul>
+                    ) : <span>Sin productos</span>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
         </section>
       ))}
     </section>
