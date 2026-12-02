@@ -26,7 +26,7 @@
   color: #52665c;
 }
 
-.weekly-orders-day {
+.weekly-orders-town {
   overflow: hidden;
   border: 1px solid #dfe9e4;
   border-radius: .75rem;
@@ -34,27 +34,15 @@
   color: #20382e;
 }
 
-.weekly-orders-day h4 {
+.weekly-orders-town h4 {
   margin: 0;
   padding: .65rem 1rem;
   background: #e1f1e8;
   color: #13543d;
 }
 
-.weekly-orders-day h4::first-letter {
+.weekly-orders-town h4::first-letter {
   text-transform: uppercase;
-}
-
-.weekly-orders-town h5 {
-  margin: 0;
-  padding: .5rem 1rem;
-  border-bottom: 1px solid #dfe9e4;
-  background: #f3f8f5;
-  font-size: .9rem;
-}
-
-.weekly-orders-town + .weekly-orders-town {
-  border-top: 1px solid #dfe9e4;
 }
 
 .weekly-orders-list,

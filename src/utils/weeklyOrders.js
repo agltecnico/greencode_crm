@@ -1,4 +1,3 @@
-const dayFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'full', timeZone: 'UTC' });
 const weekFormat = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const madridDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid', dateStyle: 'short' });
 const byName = new Intl.Collator('es', { sensitivity: 'base' });
@@ -29,7 +28,7 @@ const statuses = {
 export function groupWeeklyOrders(orders, clients, products, start, end) {
   const clientsById = new Map(clients.map(client => [client.id, client]));
   const productNames = new Map(products.map(product => [product.id, product.name]));
-  const days = new Map();
+  const towns = new Map();
 
   for (const order of orders) {
     const day = String(order.date ?? '').slice(0, 10);
@@ -38,8 +37,6 @@ export function groupWeeklyOrders(orders, clients, products, start, end) {
     const client = clientsById.get(order.clientId);
     const city = client?.city?.trim().replace(/\s+/g, ' ') || '';
     const cityKey = city.toLocaleLowerCase('es').normalize('NFD').replace(/\p{Diacritic}/gu, '');
-    if (!days.has(day)) days.set(day, new Map());
-    const towns = days.get(day);
     if (!towns.has(cityKey)) {
       towns.set(cityKey, { key: cityKey, name: city || 'Sin población indicada', orders: [] });
     }
@@ -55,11 +52,7 @@ export function groupWeeklyOrders(orders, clients, products, start, end) {
     });
   }
 
-  return [...days.keys()].sort().map(day => ({
-    day,
-    label: dayFormat.format(new Date(day)),
-    towns: [...days.get(day).values()]
-      .sort((a, b) => Number(!a.key) - Number(!b.key) || byName.compare(a.name, b.name))
-      .map(town => ({ ...town, orders: town.orders.sort((a, b) => byName.compare(a.client, b.client)) }))
-  }));
+  return [...towns.values()]
+    .sort((a, b) => Number(!a.key) - Number(!b.key) || byName.compare(a.name, b.name))
+    .map(town => ({ ...town, orders: town.orders.sort((a, b) => byName.compare(a.client, b.client)) }));
 }
