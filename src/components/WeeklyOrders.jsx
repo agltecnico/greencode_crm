@@ -4,7 +4,7 @@ import Swal from 'sweetalert2';
 import { buildWeeklyOrders, currentWeekStart, shiftDay, weekLabel } from '../utils/weeklyOrders';
 import './WeeklyOrders.css';
 
-export default function WeeklyOrders({ orders, clients, products }) {
+export default function WeeklyOrders({ orders, clients, products, showPdfDownload = true }) {
   const [start, setStart] = useState(currentWeekStart);
   const [downloading, setDownloading] = useState(false);
   const end = shiftDay(start, 6);
@@ -37,9 +37,11 @@ export default function WeeklyOrders({ orders, clients, products }) {
           <strong aria-live="polite">{label}</strong>
           <button type="button" className="btn btn-secondary" aria-label="Semana siguiente" onClick={() => setStart(shiftDay(start, 7))}><ChevronRight size={18}/></button>
         </div>
-        <button type="button" className="btn btn-secondary" onClick={downloadPdf} disabled={(!towns.length && !clientsWithoutOrders.length) || downloading}>
-          <Download size={16}/> {downloading ? 'Preparando PDF…' : 'Descargar PDF'}
-        </button>
+        {showPdfDownload && (
+          <button type="button" className="btn btn-secondary" onClick={downloadPdf} disabled={(!towns.length && !clientsWithoutOrders.length) || downloading}>
+            <Download size={16}/> {downloading ? 'Preparando PDF…' : 'Descargar PDF'}
+          </button>
+        )}
       </div>
       {towns.length === 0 && <p className="weekly-orders-empty">No hay pedidos en esta semana.</p>}
       {towns.map(town => (

@@ -672,6 +672,7 @@ function DriverView() {
                 orders={orders.map(order => ({ ...order, items: getItemsArray(order.items) }))}
                 clients={clients}
                 products={products}
+                showPdfDownload={false}
               />
             ) : driverDeliveredLoading ? (
               <p className="empty-state" role="status">Cargando pedidos de la semana…</p>
