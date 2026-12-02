@@ -4,6 +4,7 @@ import { CalendarDays, Copy, Plus, Search, ShoppingBag, Trash2, UserRound, X } f
 import { useData } from '../context/DataContext';
 import { usePagination } from '../hooks/usePagination';
 import { getClientProductDiscount } from '../utils/clientDiscounts';
+import WeeklyOrders from '../components/WeeklyOrders';
 
 export default function Orders() {
   const {
@@ -11,6 +12,7 @@ export default function Orders() {
     addOrder, deleteOrder, updateOrderList
   } = useData();
   const [isAdding, setIsAdding] = useState(false);
+  const [showWeeklyOrders, setShowWeeklyOrders] = useState(false);
   const [expandedOrderId, setExpandedOrderId] = useState(null);
   
   const [clientId, setClientId] = useState('');
@@ -366,9 +368,15 @@ export default function Orders() {
           <h2 className="text-2xl font-bold">Pedidos</h2>
           <p className="text-muted" style={{ marginTop: '0.25rem' }}>Consulta, prepara y registra pedidos desde una sola vista.</p>
         </div>
-        <button className="orders-primary-action" onClick={() => setIsAdding(true)}><Plus size={18}/> Nuevo pedido</button>
+        <div className="orders-header-actions">
+          <button type="button" className="btn btn-secondary" aria-pressed={showWeeklyOrders} onClick={() => setShowWeeklyOrders(!showWeeklyOrders)}>
+            <CalendarDays size={18}/> Vista semanal
+          </button>
+          <button className="orders-primary-action" onClick={() => { setShowWeeklyOrders(false); setIsAdding(true); }}><Plus size={18}/> Nuevo pedido</button>
+        </div>
       </div>
 
+      {showWeeklyOrders ? <WeeklyOrders orders={orders} clients={clients} products={products}/> : <>
       <div className="admin-tabs">
         {['ALL', 'PENDING', 'PREPARED', 'IN_TRANSIT', 'DELIVERED'].map(tab => {
           const labels = {
@@ -688,6 +696,7 @@ export default function Orders() {
           <button className="page-btn" onClick={nextPage} disabled={currentPage === totalPages}>Siguiente &gt;</button>
         </div>
       )}
+      </>}
     </div>
   );
 }

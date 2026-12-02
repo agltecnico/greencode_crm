@@ -1,0 +1,86 @@
+.weekly-orders {
+  display: grid;
+  gap: 1rem;
+}
+
+.weekly-orders-toolbar,
+.weekly-orders-navigation,
+.orders-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+}
+
+.weekly-orders-toolbar {
+  justify-content: space-between;
+}
+
+.weekly-orders-toolbar h3,
+.weekly-orders-toolbar p {
+  margin: 0;
+}
+
+.weekly-orders-toolbar p,
+.weekly-orders-client small {
+  color: #52665c;
+}
+
+.weekly-orders-day {
+  overflow: hidden;
+  border: 1px solid #dfe9e4;
+  border-radius: .75rem;
+  background: #fff;
+  color: #20382e;
+}
+
+.weekly-orders-day h4 {
+  margin: 0;
+  padding: .65rem 1rem;
+  background: #e1f1e8;
+  color: #13543d;
+}
+
+.weekly-orders-day h4::first-letter {
+  text-transform: uppercase;
+}
+
+.weekly-orders-list,
+.weekly-orders-products {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weekly-orders-list > li {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) 3fr;
+  gap: .6rem 1.25rem;
+  padding: .75rem 1rem;
+}
+
+.weekly-orders-list > li + li {
+  border-top: 1px solid #dfe9e4;
+}
+
+.weekly-orders-client {
+  display: grid;
+  align-content: start;
+  gap: .15rem;
+}
+
+.weekly-orders-products {
+  display: grid;
+  gap: .2rem;
+}
+
+.weekly-orders-empty {
+  padding: 1.5rem;
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .weekly-orders-list > li {
+    grid-template-columns: 1fr;
+  }
+}
