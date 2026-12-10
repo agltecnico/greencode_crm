@@ -1376,6 +1376,11 @@ export const DataProvider = ({ children, mode = 'full' }) => {
 
   const deleteOrder = async (id) => {
     const associatedNotes = deliveryNotes.filter(dn => dn.orderId === id);
+    if (associatedNotes.some(note => note.status === 'BILLED'
+      || invoices.some(invoice => invoice.deliveryNoteIds?.includes(note.id)))) {
+      await Swal.fire('Pedido facturado', 'Anula primero la factura asociada para poder eliminar el pedido.', 'warning');
+      return null;
+    }
     setOrders(prev => prev.filter(o => o.id !== id));
     setDeliveryNotes(prev => prev.filter(dn => dn.orderId !== id));
     
@@ -1385,7 +1390,7 @@ export const DataProvider = ({ children, mode = 'full' }) => {
     );
     if (notesResult.error) return null;
     const orderResult = await persistOrReload(
-      () => supabase.from('orders').delete().eq('id', id),
+      () => supabase.from('orders').delete().eq('id', id).select('id').single(),
       'eliminar el pedido'
     );
     if (orderResult.error && associatedNotes.length > 0) {
@@ -1506,9 +1511,19 @@ export const DataProvider = ({ children, mode = 'full' }) => {
   };
 
   const deleteDeliveryNote = async (id) => {
+    const note = deliveryNotes.find(item => item.id === id);
+    if (!note) return null;
+    if (note.status === 'BILLED' || invoices.some(invoice => invoice.deliveryNoteIds?.includes(id))) {
+      await Swal.fire('Albarán facturado', 'Anula primero la factura asociada.', 'warning');
+      return null;
+    }
+    if (note.orderId) {
+      await Swal.fire('Albarán vinculado a un pedido', 'Si quieres eliminar la operación completa, hazlo desde Administración → Pedidos.', 'warning');
+      return null;
+    }
     setDeliveryNotes(prev => prev.filter(n => n.id !== id));
     return persistOrReload(
-      () => supabase.from('delivery_notes').delete().eq('id', id),
+      () => supabase.from('delivery_notes').delete().eq('id', id).select('id').single(),
       'eliminar el albarán'
     );
   };
