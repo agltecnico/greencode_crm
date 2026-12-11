@@ -4,6 +4,7 @@ import SignatureCanvas from 'react-signature-canvas';
 import { useNavigate } from 'react-router-dom';
 import { CalendarDays } from 'lucide-react';
 import WeeklyOrders from '../components/WeeklyOrders';
+import { currentWeekStart, shiftDay } from '../utils/weeklyOrders';
 import { generateDeliveryNoteBlob } from '../utils/pdf';
 
 function DriverView() {
@@ -104,6 +105,14 @@ function DriverView() {
     if (!driverActionsReady) {
       alert('Terminando de preparar los datos de entrega. Inténtalo de nuevo en un momento.');
       return;
+    }
+    const scheduledDate = new Date(order.date);
+    const dateOptions = { timeZone: 'Europe/Madrid' };
+    if (Number.isFinite(scheduledDate.getTime()) &&
+        scheduledDate.toLocaleDateString('sv-SE', dateOptions) >= shiftDay(currentWeekStart(), 7)) {
+      const fecha = scheduledDate.toLocaleDateString('es-ES', { ...dateOptions, dateStyle: 'full' });
+      const cliente = getClientName(order.clientId);
+      if (!window.confirm(`El pedido de ${cliente} está previsto para el ${fecha}, después de esta semana. ¿Quieres adelantar la entrega?`)) return;
     }
     setSelectedOrder(order);
     setEditItems(getItemsArray(order.items).map(item => ({ 
