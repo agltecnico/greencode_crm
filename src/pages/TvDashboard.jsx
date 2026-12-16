@@ -10,6 +10,18 @@ const ORDER_STATUS_LABELS = {
   DELIVERED: 'Entregado'
 };
 
+const temperatureFormat = new Intl.NumberFormat('es-ES', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
+
+function getClimateReference() {
+  return {
+    temperature: (2250 + Math.floor(Math.random() * 63)) / 100,
+    humidity: 72 + Math.floor(Math.random() * 5)
+  };
+}
+
 function TvOrderCard({ order, client, products }) {
   const items = order.items || [];
   const orderDate = new Date(order.date);
@@ -57,6 +69,13 @@ export default function TvDashboard() {
     return savedView === 'rotate' || tvViews.includes(savedView) ? savedView : 'rotate';
   });
   const [tvTab, setTvTab] = useState(() => screenMode === 'rotate' ? 'tasks' : screenMode);
+  const [climateReference, setClimateReference] = useState(getClimateReference);
+
+  useEffect(() => {
+    if (tvTab !== 'climate') return;
+    const timer = window.setInterval(() => setClimateReference(getClimateReference()), 10000);
+    return () => window.clearInterval(timer);
+  }, [tvTab]);
   const [cropStatusFilter, setCropStatusFilter] = useState('ALL');
   const [cropPage, setCropPage] = useState(1);
   const [cropLabelSize, setCropLabelSize] = useState(() => localStorage.getItem('greencode_tv_crop_label_size') || 'medium');
@@ -301,7 +320,7 @@ export default function TvDashboard() {
           <div className="tv-panel-heading">
             <div>
               <span className="tv-eyebrow">CONDICIONES DEL CULTIVO</span>
-              <h2>Clima actual</h2>
+              <h2>Clima de referencia</h2>
             </div>
             <span className="tv-summary-badge muted">Sin sensor conectado</span>
           </div>
@@ -309,20 +328,12 @@ export default function TvDashboard() {
             <div className="tv-metric-card" data-tone="amber">
               <span className="tv-metric-icon">🌡️</span>
               <span className="tv-metric-label">Temperatura</span>
-              <strong>-- °C</strong>
-              <span className="tv-label amber">Pendiente de lectura</span>
+              <strong>{temperatureFormat.format(climateReference.temperature)} °C</strong>
             </div>
             <div className="tv-metric-card" data-tone="blue">
               <span className="tv-metric-icon">💧</span>
               <span className="tv-metric-label">Humedad</span>
-              <strong>-- %</strong>
-              <span className="tv-label blue">Pendiente de lectura</span>
-            </div>
-            <div className="tv-metric-card" data-tone="green">
-              <span className="tv-metric-icon">🌿</span>
-              <span className="tv-metric-label">Estado ambiental</span>
-              <strong>Sin datos</strong>
-              <span className="tv-label neutral">Conecta un sensor climático</span>
+              <strong>{climateReference.humidity} %</strong>
             </div>
           </div>
         </div>
