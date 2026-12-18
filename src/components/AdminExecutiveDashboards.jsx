@@ -28,6 +28,7 @@ export default function AdminExecutiveDashboards({ data, view, onViewChange, ope
         <article><span>Total vendido · sin IVA</span><strong>{money(data.monthSales)}</strong><small>{data.orderCount} albaranes entregados</small></article>
         <article><span>Unidades vendidas</span><strong>{data.units}</strong><small>Mixes y variedades entregados</small></article>
         <article><span>Total de pedidos · sin IVA</span><strong>{money(data.requestedOrderValue)}</strong><small>{data.requestedOrderCount} pedidos · {data.requestedUnits} unidades</small></article>
+        <article><span>Pedido medio · sin IVA</span><strong>{money(data.requestedDeliveredCount ? data.requestedDeliveredValue / data.requestedDeliveredCount : 0)}</strong><small>{data.requestedDeliveredCount} pedidos entregados · {data.requestedDeliveredCount ? (data.requestedDeliveredUnits / data.requestedDeliveredCount).toLocaleString('es-ES', { maximumFractionDigits: 1 }) : '0'} uds./pedido</small></article>
       </div>
 
       <div className="sales-reconciliation-grid">
